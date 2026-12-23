@@ -229,7 +229,8 @@ function pointOnImage(e) {
   return { x: Math.max(0, Math.min(srcImg.width, (e.clientX - b.left) * k)), y: Math.max(0, Math.min(srcImg.height, (e.clientY - b.top) * k)) };
 }
 
-cropCanvas.addEventListener("pointerdown", e => { cropCanvas.setPointerCapture(e.pointerId); drag = pointOnImage(e); });
+const CROP_ENABLED = false; // выделение пальцем выключено по просьбе владельца
+if (CROP_ENABLED) cropCanvas.addEventListener("pointerdown", e => { cropCanvas.setPointerCapture(e.pointerId); drag = pointOnImage(e); });
 cropCanvas.addEventListener("pointermove", e => {
   if (!drag) return;
   const p = pointOnImage(e);
@@ -239,7 +240,6 @@ cropCanvas.addEventListener("pointermove", e => {
 cropCanvas.addEventListener("pointerup", () => {
   drag = null;
   if (sel && (sel.w < srcImg.width * 0.05 || sel.h < srcImg.height * 0.02)) { sel = null; drawCrop(null); }
-  $("cropGo").textContent = plain(t(sel ? "cropGo" : "cropAll"));
 });
 
 async function handleFile(file) {
@@ -251,13 +251,12 @@ async function handleFile(file) {
   cropCanvas.width = Math.round(srcImg.width * k);
   cropCanvas.height = Math.round(srcImg.height * k);
   drawCrop(null);
-  $("cropGo").textContent = plain(t("cropAll"));
   show($("cropBox"));
   $("cropBox").scrollIntoView({ behavior: "smooth", block: "start" });
   loadTesseract().catch(() => {}); // заранее начинаем грузить распознавание
 }
 
-$("cropGo").addEventListener("click", () => runOcr(sel));
+$("cropGo").addEventListener("click", () => runOcr(null));
 
 async function runOcr(rect) {
   show($("cropBox"), false);
