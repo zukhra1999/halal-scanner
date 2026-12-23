@@ -143,52 +143,125 @@ async function getWorker(onProgress) {
   return worker;
 }
 
-// Уменьшаем, переводим в ч/б и усиливаем контраст: так OCR работает точнее
-function prepareImage(file) {
+// ===== Подготовка фото =====
+let srcImg = null;      // исходное фото
+let sel = null;         // выделение в координатах исходного фото {x,y,w,h}
+
+function loadImage(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => {
-      const max = 2000;
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      const ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      const d = ctx.getImageData(0, 0, c.width, c.height);
-      const p = d.data;
-      for (let i = 0; i < p.length; i += 4) {
-        let g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
-        g = Math.max(0, Math.min(255, (g - 128) * 1.4 + 128));
-        p[i] = p[i + 1] = p[i + 2] = g;
-      }
-      ctx.putImageData(d, 0, 0);
-      resolve(c);
-    };
+    img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = URL.createObjectURL(file);
   });
 }
 
+// Вырезаем область, масштабируем так, чтобы мелкий шрифт стал крупнее, ч/б и автоконтраст
+function prepareImage(img, r) {
+  r = r || { x: 0, y: 0, w: img.width, h: img.height };
+  const target = sel ? 2200 : 2400;                        // длинная сторона после масштаба
+  const k = Math.min(sel ? 4 : 1.5, target / Math.max(r.w, r.h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(r.w * k));
+  c.height = Math.max(1, Math.round(r.h * k));
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height), p = d.data, n = p.length / 4;
+  const g = new Uint8ClampedArray(n), hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) { g[i] = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2]; hist[g[i]]++; }
+  let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * 0.01) { lo = v; break; } }
+  acc = 0;
+  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.01) { hi = v; break; } }
+  // Светлый текст на тёмном фоне переворачиваем
+  let sum = 0; for (let i = 0; i < n; i += 7) sum += g[i];
+  const invert = sum / (n / 7) < 110;
+  const s = 255 / Math.max(1, hi - lo);
+  for (let i = 0; i < n; i++) {
+    let v = (g[i] - lo) * s;
+    if (invert) v = 255 - v;
+    p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = v;
+  }
+  ctx.putImageData(d, 0, 0);
+  return c;
+}
+
+// ===== Выделение состава пальцем =====
+const cropCanvas = $("cropCanvas");
+let drag = null;
+
+function drawCrop(rect) {
+  const ctx = cropCanvas.getContext("2d");
+  ctx.drawImage(srcImg, 0, 0, cropCanvas.width, cropCanvas.height);
+  if (!rect) return;
+  const k = cropCanvas.width / srcImg.width;
+  const x = rect.x * k, y = rect.y * k, w = rect.w * k, h = rect.h * k;
+  ctx.fillStyle = "rgba(0,0,0,.55)";
+  ctx.fillRect(0, 0, cropCanvas.width, y);
+  ctx.fillRect(0, y + h, cropCanvas.width, cropCanvas.height - y - h);
+  ctx.fillRect(0, y, x, h);
+  ctx.fillRect(x + w, y, cropCanvas.width - x - w, h);
+  ctx.strokeStyle = "#e7c873"; ctx.lineWidth = Math.max(3, cropCanvas.width / 200);
+  ctx.strokeRect(x, y, w, h);
+}
+
+function pointOnImage(e) {
+  const b = cropCanvas.getBoundingClientRect();
+  const k = srcImg.width / b.width;
+  return { x: Math.max(0, Math.min(srcImg.width, (e.clientX - b.left) * k)), y: Math.max(0, Math.min(srcImg.height, (e.clientY - b.top) * k)) };
+}
+
+cropCanvas.addEventListener("pointerdown", e => { cropCanvas.setPointerCapture(e.pointerId); drag = pointOnImage(e); });
+cropCanvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = pointOnImage(e);
+  sel = { x: Math.min(drag.x, p.x), y: Math.min(drag.y, p.y), w: Math.abs(p.x - drag.x), h: Math.abs(p.y - drag.y) };
+  drawCrop(sel);
+});
+cropCanvas.addEventListener("pointerup", () => {
+  drag = null;
+  if (sel && (sel.w < srcImg.width * 0.05 || sel.h < srcImg.height * 0.02)) { sel = null; drawCrop(null); }
+  $("cropGo").textContent = plain(t(sel ? "cropGo" : "cropAll"));
+});
+
 async function handleFile(file) {
   if (!file) return;
   show($("start"), false);
-  show($("progress"));
-  $("preview").src = URL.createObjectURL(file);
-  setProgress(0, t("loadingOcr"));
+  try { srcImg = await loadImage(file); } catch (e) { show($("start")); return; }
+  sel = null;
+  const k = Math.min(1, 1400 / Math.max(srcImg.width, srcImg.height));
+  cropCanvas.width = Math.round(srcImg.width * k);
+  cropCanvas.height = Math.round(srcImg.height * k);
+  drawCrop(null);
+  $("cropGo").textContent = plain(t("cropAll"));
+  show($("cropBox"));
+  $("cropBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  loadTesseract().catch(() => {}); // заранее начинаем грузить распознавание
+}
 
+$("cropGo").addEventListener("click", () => runOcr(sel));
+
+async function runOcr(rect) {
+  show($("cropBox"), false);
+  show($("progress"));
+  const canvas = prepareImage(srcImg, rect);
+  $("preview").src = canvas.toDataURL("image/jpeg", 0.7);
+  setProgress(0, t("loadingOcr"));
   try {
     const w = await getWorker(m => {
       if (m.status === "recognizing text") setProgress(m.progress, t("reading"));
       else if (m.status && m.status.includes("loading")) setProgress(m.progress * 0.3, t("loadingFirst"));
     });
-    const canvas = await prepareImage(file);
+    // Выделенный кусок — один блок текста
+    await w.setParameters({ tessedit_pageseg_mode: rect ? "6" : "3", preserve_interword_spaces: "1" });
     const { data } = await w.recognize(canvas);
     const r = processOcr(data.text, lang, data.confidence);
+    // Если выделил сам — слово «Состав» может не попасть, это нормально
+    if (rect && !r.foundStart) r.foundStart = true;
     $("text").value = r.text;
     show($("progress"), false);
     show($("textBox"));
-    // Плохо прочитано: вердикт не даём, просим проверить текст или переснять
     if (r.poor) {
       $("ocrWarnText").textContent = t("ocrPoor");
       show($("ocrWarn"));
@@ -200,7 +273,7 @@ async function handleFile(file) {
   } catch (e) {
     console.error(e);
     setProgress(0, t("ocrFail"));
-    show($("textBox")); // можно ввести состав вручную
+    show($("textBox"));
     show($("againBtn"));
   }
 }
@@ -337,7 +410,7 @@ function toggleSpeak(r) {
 
 function reset() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  ["progress", "textBox", "result", "againBtn", "gate", "ocrWarn"].forEach(id => show($(id), false));
+  ["progress", "textBox", "result", "againBtn", "gate", "ocrWarn", "cropBox"].forEach(id => show($(id), false));
   show($("start"));
   lastResult = null;
   $("text").value = "";

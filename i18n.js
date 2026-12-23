@@ -4,12 +4,13 @@ const LANG_LIST = [
 ];
 
 // Языки распознавания текста (Tesseract) и голоса озвучки
-const OCR_LANGS = { ru: ["rus", "eng"], en: ["eng", "rus"], kk: ["kaz", "rus"], ky: ["kir", "rus"], uz: ["uzb", "rus"] };
+const OCR_LANGS = { ru: ["rus"], en: ["eng", "rus"], kk: ["kaz", "rus"], ky: ["kir", "rus"], uz: ["uzb", "rus"] };
 const MADHAB_LIST = ["hanafi", "maliki", "shafii", "hanbali"];
 const VOICE_LANGS = { ru: "ru-RU", en: "en-US", kk: "kk-KZ", ky: "ky-KG", uz: "uz-UZ" };
 
 const STR = {
   ru: {
+    cropTitle: "Фото готово", cropHint: "Можно сразу распознать весь снимок. Для большей точности проведите пальцем по фото и выделите только состав.", cropGo: "Распознать выделенное", cropAll: "Распознать весь снимок",
     ocrPoor: "⚠️ Текст прочитан неуверенно, поэтому ответа пока нет. Проверьте и исправьте текст ниже или переснимите состав крупнее и при хорошем свете.", retake: "📷 Переснять", noStart: "Не нашёл слово «Состав». Проверьте, что в тексте только состав.",
     homeAdd: "Добавить на экран «Домой»", homeDone: "Иконка добавлена на экран «Домой»",
     s_hanafi: "Ханафи", s_maliki: "Малики", s_shafii: "Шафии", s_hanbali: "Ханбали",
@@ -35,6 +36,7 @@ const STR = {
     disclaimer: "Результаты основаны на общеизвестных мнениях мазхабов и носят справочный характер. Это не фетва: в спорных случаях лучше обратиться к имаму.",
   },
   en: {
+    cropTitle: "Outline the ingredients", cropHint: "Drag your finger over the photo to select only the ingredient list. This makes recognition more accurate.", cropGo: "Read the selection", cropAll: "Read the whole photo",
     ocrPoor: "⚠️ The text was read with low confidence, so there is no answer yet. Check and fix the text below, or retake a closer photo in good light.", retake: "📷 Retake", noStart: "Could not find the word \"Ingredients\". Make sure the text contains only the ingredients.",
     homeAdd: "Add to Home Screen", homeDone: "Icon added to your Home Screen",
     s_hanafi: "Hanafi", s_maliki: "Maliki", s_shafii: "Shafi'i", s_hanbali: "Hanbali",
@@ -60,6 +62,7 @@ const STR = {
     disclaimer: "Results are based on well-known opinions of the madhhabs and are for reference only. This is not a fatwa: in disputed cases, it is best to consult an imam.",
   },
   kk: {
+    cropTitle: "Құрамын саусақпен белгілеңіз", cropHint: "Тек ингредиенттер тізімін белгілеу үшін фотоны саусақпен сызыңыз. Осылай дәлірек танылады.", cropGo: "Белгіленгенді тану", cropAll: "Бүкіл суретті тану",
     ocrPoor: "⚠️ Мәтін сенімсіз оқылды, сондықтан әзірге жауап жоқ. Төмендегі мәтінді тексеріп түзетіңіз немесе құрамын жақынырақ, жақсы жарықта қайта түсіріңіз.", retake: "📷 Қайта түсіру", noStart: "«Құрамы» сөзі табылмады. Мәтінде тек құрамы екенін тексеріңіз.",
     homeAdd: "Басты экранға қосу", homeDone: "Белгіше басты экранға қосылды",
     s_hanafi: "Ханафи", s_maliki: "Мәлики", s_shafii: "Шафиғи", s_hanbali: "Ханбали",
@@ -85,6 +88,7 @@ const STR = {
     disclaimer: "Нәтижелер мазхабтардың белгілі пікірлеріне негізделген және анықтамалық сипатта. Бұл пәтуа емес: даулы жағдайларда имамға жүгінген дұрыс.",
   },
   ky: {
+    cropTitle: "Курамын манжа менен белгилеңиз", cropHint: "Ингредиенттердин тизмесин гана белгилөө үчүн сүрөттүн үстүнөн манжаңызды жүргүзүңүз. Ошондо тагыраак таанылат.", cropGo: "Белгиленгенди таануу", cropAll: "Бүт сүрөттү таануу",
     ocrPoor: "⚠️ Текст ишенимсиз окулду, ошондуктан азырынча жооп жок. Төмөнкү текстти текшерип оңдоңуз же курамын жакыныраак, жакшы жарыкта кайра тартыңыз.", retake: "📷 Кайра тартуу", noStart: "«Курамы» деген сөз табылган жок. Текстте курамы гана экенин текшериңиз.",
     homeAdd: "Башкы экранга кошуу", homeDone: "Сүрөтчө башкы экранга кошулду",
     s_hanafi: "Ханафий", s_maliki: "Маликий", s_shafii: "Шафиий", s_hanbali: "Ханбалий",
@@ -110,6 +114,7 @@ const STR = {
     disclaimer: "Жыйынтыктар мазхабдардын белгилүү пикирлерине негизделген жана маалымдама мүнөзүндө. Бул фатва эмес: талаштуу учурларда имамга кайрылган жакшы.",
   },
   uz: {
+    cropTitle: "Tarkibni barmoq bilan belgilang", cropHint: "Faqat ingredientlar ro'yxatini belgilash uchun rasm ustida barmog'ingizni yurgizing. Shunda aniqroq o'qiladi.", cropGo: "Belgilanganni o'qish", cropAll: "Butun rasmni o'qish",
     ocrPoor: "⚠️ Matn ishonchsiz o'qildi, shuning uchun hozircha javob yo'q. Quyidagi matnni tekshirib tuzating yoki tarkibni yaqinroqdan, yaxshi yorug'likda qayta suratga oling.", retake: "📷 Qayta suratga olish", noStart: "«Tarkibi» so'zi topilmadi. Matnda faqat tarkib borligini tekshiring.",
     homeAdd: "Bosh ekranga qo'shish", homeDone: "Belgi bosh ekranga qo'shildi",
     s_hanafi: "Hanafiy", s_maliki: "Molikiy", s_shafii: "Shofeiy", s_hanbali: "Hanbaliy",

@@ -203,3 +203,6 @@ textarea {
 .warn { background: var(--warn-bg); color: var(--warn); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .warn p { margin: 0; font-size: 14px; font-weight: 600; }
 .warn .btn { min-height: 44px; background: var(--card); }
+
+.crop-wrap { border-radius: 16px; overflow: hidden; background: #000; touch-action: none; }
+#cropCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
