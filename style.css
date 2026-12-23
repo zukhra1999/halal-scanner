@@ -82,3 +82,11 @@ textarea {
 .item .found { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .item .why { margin-top: 6px; font-size: 14px; }
 .disclaimer { color: var(--muted); font-size: 12px; text-align: center; margin: 18px 8px; }
+.top { position: relative; }
+.lang {
+  position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top));
+  background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  border-radius: 10px; padding: 6px 8px; font: inherit; font-size: 14px;
+}
+.lang option { color: #1c2421; }
+.top > div:not(.logo) { padding-right: 96px; }

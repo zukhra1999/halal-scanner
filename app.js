@@ -5,6 +5,40 @@ const TG = window.Telegram && Telegram.WebApp;
 const initData = TG ? TG.initData : "";
 let subscribeUrl = "";
 
+// ===== Язык =====
+function initialLang() {
+  const ok = l => STR[l] ? l : null;
+  const q = new URLSearchParams(location.search).get("lang");
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const tgLang = TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.language_code;
+  return ok(q) || ok(saved) || ok((tgLang || "").slice(0, 2)) || "ru";
+}
+let lang = initialLang();
+const t = k => STR[lang][k];
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $("langSel").value = lang;
+}
+
+function setLang(l) {
+  if (!STR[l] || l === lang) return;
+  lang = l;
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  applyLang();
+  if (worker) { worker.terminate(); worker = null; } // распознавание перезагрузится с новым языком
+  if (lastResult) renderResult(lastResult.text, false);
+  if (!$("gate").classList.contains("hidden")) checkAccess();
+}
+
+$("langSel").innerHTML = LANG_LIST.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+$("langSel").addEventListener("change", e => setLang(e.target.value));
+
 async function api(path, body) {
   const r = await fetch(CONFIG.BACKEND_URL + path, {
     method: "POST",
@@ -14,19 +48,19 @@ async function api(path, body) {
   return { status: r.status, data: await r.json().catch(() => ({})) };
 }
 
-// Пускаем к сканеру только подписчиков. Проверка на сервере.
+// ===== Доступ: проверка подписки на сервере =====
 async function checkAccess() {
   show($("gate"));
   show($("start"), false);
   ["subscribeBtn", "recheckBtn", "botLink"].forEach(id => show($(id), false));
 
   if (!initData) {
-    $("gateText").textContent = "Сканер работает внутри Telegram. Откройте его через нашего бота.";
+    $("gateText").textContent = t("onlyTg");
     $("botLink").href = "https://t.me/" + CONFIG.BOT_USERNAME;
     show($("botLink"));
     return;
   }
-  $("gateText").textContent = "Проверяю подписку…";
+  $("gateText").textContent = t("checking");
   try {
     const { data } = await api("/access", {});
     subscribeUrl = data.subscribe_url || "";
@@ -37,7 +71,7 @@ async function checkAccess() {
     }
     showPaywall();
   } catch (e) {
-    $("gateText").textContent = "Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.";
+    $("gateText").textContent = t("noServer");
     show($("recheckBtn"));
   }
 }
@@ -45,7 +79,7 @@ async function checkAccess() {
 function showPaywall() {
   ["progress", "textBox", "result", "againBtn", "start"].forEach(id => show($(id), false));
   show($("gate"));
-  $("gateText").textContent = "Сканер доступен по подписке. Оплатите по СБП, затем вернитесь сюда и нажмите «Я оплатил».";
+  $("gateText").textContent = t("paywall");
   show($("subscribeBtn"));
   show($("recheckBtn"));
 }
@@ -58,11 +92,12 @@ $("subscribeBtn").addEventListener("click", () => {
 });
 $("recheckBtn").addEventListener("click", checkAccess);
 
+// ===== Распознавание текста =====
 let worker = null;
 
 async function getWorker(onProgress) {
   if (!worker) {
-    worker = await Tesseract.createWorker(["rus", "eng"], 1, {
+    worker = await Tesseract.createWorker(OCR_LANGS[lang], 1, {
       logger: m => onProgress && onProgress(m),
     });
   }
@@ -101,12 +136,12 @@ async function handleFile(file) {
   show($("start"), false);
   show($("progress"));
   $("preview").src = URL.createObjectURL(file);
-  setProgress(0, "Загружаю распознавание текста…");
+  setProgress(0, t("loadingOcr"));
 
   try {
     const w = await getWorker(m => {
-      if (m.status === "recognizing text") setProgress(m.progress, "Читаю состав…");
-      else if (m.status && m.status.includes("loading")) setProgress(m.progress * 0.3, "Загружаю распознавание (первый раз дольше)…");
+      if (m.status === "recognizing text") setProgress(m.progress, t("reading"));
+      else if (m.status && m.status.includes("loading")) setProgress(m.progress * 0.3, t("loadingFirst"));
     });
     const canvas = await prepareImage(file);
     const { data } = await w.recognize(canvas);
@@ -116,13 +151,13 @@ async function handleFile(file) {
     if ($("text").value.trim().length > 5) runCheck();
   } catch (e) {
     console.error(e);
-    setProgress(0, "Не получилось распознать. Попробуйте ещё раз или введите состав вручную.");
+    setProgress(0, t("ocrFail"));
     show($("againBtn"));
   }
 }
 
-function cleanText(t) {
-  return t.replace(/-\n/g, "").replace(/\s*\n\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+function cleanText(s) {
+  return s.replace(/-\n/g, "").replace(/\s*\n\s*/g, " ").replace(/\s{2,}/g, " ").trim();
 }
 
 function setProgress(p, text) {
@@ -130,11 +165,9 @@ function setProgress(p, text) {
   $("progressText").textContent = text;
 }
 
-const VERDICT = {
-  halal: { icon: "✅", title: "Можно", desc: "Запрещённых и сомнительных ингредиентов не найдено." },
-  doubtful: { icon: "⚠️", title: "Сомнительно", desc: "Есть ингредиенты, происхождение которых неизвестно. Лучше выбрать продукт с сертификатом Халяль." },
-  haram: { icon: "⛔", title: "Нельзя", desc: "В составе есть запрещённые ингредиенты." },
-};
+// ===== Результат =====
+const ICON = { halal: "✅", doubtful: "⚠️", haram: "⛔" };
+let lastResult = null;
 
 function esc(s) {
   return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -144,7 +177,7 @@ function renderItems(list, cls) {
   return list.map(h => `
     <div class="item ${cls}">
       <div class="name">${esc(h.name)}</div>
-      <div class="found">Найдено: ${h.matched.map(esc).join(", ")}</div>
+      <div class="found">${esc(t("found"))}: ${h.matched.map(esc).join(", ")}</div>
       <div class="why">${esc(h.why)}</div>
     </div>`).join("");
 }
@@ -152,68 +185,89 @@ function renderItems(list, cls) {
 async function runCheck() {
   const text = $("text").value;
   if (!text.trim()) return;
+  await renderResult(text, true);
+}
+
+async function renderResult(text, speakNow) {
   $("checkBtn").disabled = true;
-  $("checkBtn").textContent = "Проверяю…";
+  $("checkBtn").textContent = t("checkingBtn");
   let resp;
   try {
-    resp = await api("/analyze", { text });
+    resp = await api("/analyze", { text, lang });
   } catch (e) {
     resp = { status: 0, data: {} };
   }
   $("checkBtn").disabled = false;
-  $("checkBtn").textContent = "Проверить";
+  $("checkBtn").textContent = t("check");
   if (resp.status === 402 || resp.status === 401) return showPaywall();
   if (!resp.data.ok) {
-    $("result").innerHTML = '<div class="card"><p>Не получилось проверить. Попробуйте ещё раз.</p></div>';
+    $("result").innerHTML = `<div class="card"><p>${esc(t("checkFail"))}</p></div>`;
     show($("result"));
     return;
   }
   const r = resp.data.result;
-  const v = VERDICT[r.verdict];
+  lastResult = { text, r };
+  const [title, desc] = t("v_" + r.verdict);
   let html = `
     <div class="verdict ${r.verdict}">
-      <div class="icon">${v.icon}</div>
-      <div class="title">${v.title}</div>
-      <div class="desc">${v.desc}</div>
-    </div>`;
-  if (r.haram.length) html += `<div class="group-title">⛔ Почему нельзя</div>` + renderItems(r.haram, "haram");
-  if (r.doubtful.length) html += `<div class="group-title">⚠️ Почему сомнительно</div>` + renderItems(r.doubtful, "doubtful");
-  html = html.replace("</div>\n    </div>", "</div>\n    </div><button id=\"speakBtn\" class=\"btn ghost speak\">🔊 Озвучить объяснение</button>");
+      <div class="icon">${ICON[r.verdict]}</div>
+      <div class="title">${esc(title)}</div>
+      <div class="desc">${esc(desc)}</div>
+    </div>
+    <button id="speakBtn" class="btn ghost speak">${esc(t("speak"))}</button>
+    <p id="noVoice" class="hint hidden">${esc(t("noVoice"))}</p>`;
+  if (r.haram.length) html += `<div class="group-title">${esc(t("whyHaram"))}</div>` + renderItems(r.haram, "haram");
+  if (r.doubtful.length) html += `<div class="group-title">${esc(t("whyDoubt"))}</div>` + renderItems(r.doubtful, "doubtful");
   $("result").innerHTML = html;
   $("speakBtn").addEventListener("click", () => toggleSpeak(r));
   show($("result"));
-  speak(r);
   show($("againBtn"));
-  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (speakNow) {
+    speak(r);
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
-// ===== Озвучка результата =====
+// ===== Озвучка =====
 function speechText(r) {
-  const v = VERDICT[r.verdict];
-  const parts = [v.title + ". " + v.desc];
+  const [title, desc] = t("v_" + r.verdict);
+  const strip = s => s.replace(/^[^\p{L}]+/u, "");
+  const parts = [title + ". " + desc];
   if (r.haram.length) {
-    parts.push("Почему нельзя.");
-    r.haram.forEach(h => parts.push(h.name.replace(/\(E/g, "(Е") + ". " + h.why));
+    parts.push(strip(t("whyHaram")) + ".");
+    r.haram.forEach(h => parts.push(h.name + ". " + h.why));
   }
   if (r.doubtful.length) {
-    parts.push("Почему сомнительно.");
+    parts.push(strip(t("whyDoubt")) + ".");
     r.doubtful.forEach(h => parts.push(h.name + ". " + h.why));
   }
-  // «E471» читаем как «Е 471»
-  return parts.join(" ").replace(/\bE(\d)/g, "Е $1").replace(/[–—]/g, " до ");
+  let s = parts.join(" ");
+  if (lang !== "en" && lang !== "uz") s = s.replace(/\bE(\d)/g, "Е $1"); // кириллическое «Е»
+  return s.replace(/[–—]/g, " - ");
+}
+
+function findVoice() {
+  const want = VOICE_LANGS[lang];
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v => v.lang && v.lang.replace("_", "-").toLowerCase() === want.toLowerCase())
+    || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
 }
 
 function speak(r) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
+  const voice = findVoice();
+  if (!voice && lang !== "ru" && lang !== "en") {
+    // Голоса для этого языка на телефоне нет: не читаем чужим голосом
+    show($("noVoice"));
+    return;
+  }
   const u = new SpeechSynthesisUtterance(speechText(r));
-  u.lang = "ru-RU";
-  const ru = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ru"));
-  if (ru) u.voice = ru;
-  u.rate = 1;
+  u.lang = VOICE_LANGS[lang];
+  if (voice) u.voice = voice;
   const btn = $("speakBtn");
-  u.onstart = () => btn && (btn.textContent = "⏹ Остановить");
-  u.onend = u.onerror = () => btn && (btn.textContent = "🔊 Озвучить объяснение");
+  u.onstart = () => btn && (btn.textContent = t("stop"));
+  u.onend = u.onerror = () => btn && (btn.textContent = t("speak"));
   speechSynthesis.speak(u);
 }
 
@@ -226,6 +280,7 @@ function reset() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   ["progress", "textBox", "result", "againBtn", "gate"].forEach(id => show($(id), false));
   show($("start"));
+  lastResult = null;
   $("text").value = "";
   $("camera").value = "";
   $("gallery").value = "";
@@ -240,7 +295,8 @@ $("manualBtn").addEventListener("click", () => {
   $("text").focus();
 });
 $("checkBtn").addEventListener("click", runCheck);
+$("againBtn").addEventListener("click", reset);
 
 if (TG) { TG.ready(); TG.expand(); }
+applyLang();
 checkAccess();
-$("againBtn").addEventListener("click", reset);

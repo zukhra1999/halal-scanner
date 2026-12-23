@@ -14,32 +14,33 @@
   <header class="top">
     <div class="logo">☪</div>
     <div>
-      <h1>Халяль-сканер</h1>
-      <p class="sub">Сфотографируйте состав и узнайте, можно ли это есть</p>
+      <h1 data-i18n="title">Халяль-сканер</h1>
+      <p class="sub" data-i18n="sub">Сфотографируйте состав и узнайте, можно ли это есть</p>
     </div>
+    <select id="langSel" class="lang" aria-label="Язык / Language"></select>
   </header>
 
   <main>
     <!-- Проверка доступа -->
     <section id="gate" class="card">
       <p id="gateText" class="hint">Проверяю подписку…</p>
-      <button id="subscribeBtn" class="btn primary big hidden">💳 Оформить подписку</button>
-      <button id="recheckBtn" class="btn hidden">Я оплатил, проверить ещё раз</button>
-      <a id="botLink" class="btn primary big hidden" href="#">Открыть в Telegram</a>
+      <button id="subscribeBtn" class="btn primary big hidden" data-i18n="subscribe">💳 Оформить подписку</button>
+      <button id="recheckBtn" class="btn hidden" data-i18n="recheck">Я оплатил, проверить ещё раз</button>
+      <a id="botLink" class="btn primary big hidden" href="#" data-i18n="openTg">Открыть в Telegram</a>
     </section>
 
     <!-- Шаг 1: выбор -->
     <section id="start" class="card hidden">
       <label class="btn primary big">
-        📷 Сканировать состав
+        <span data-i18n="scan">📷 Сканировать состав</span>
         <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </label>
       <label class="btn">
-        🖼 Выбрать фото из галереи
+        <span data-i18n="gallery">🖼 Выбрать фото из галереи</span>
         <input id="gallery" type="file" accept="image/*" hidden>
       </label>
-      <button id="manualBtn" class="btn ghost">⌨️ Ввести состав вручную</button>
-      <p class="hint">Совет: снимайте при хорошем свете, чтобы текст состава был ровным и занимал весь кадр.</p>
+      <button id="manualBtn" class="btn ghost" data-i18n="manual">⌨️ Ввести состав вручную</button>
+      <p class="hint" data-i18n="tip">Совет: снимайте при хорошем свете, чтобы текст состава был ровным и занимал весь кадр.</p>
     </section>
 
     <!-- Шаг 2: распознавание -->
@@ -51,18 +52,18 @@
 
     <!-- Шаг 3: текст -->
     <section id="textBox" class="card hidden">
-      <h2>Состав</h2>
-      <p class="hint">Проверьте текст. Если что-то распознано неверно, поправьте.</p>
-      <textarea id="text" rows="7" placeholder="Например: Сахар, мука пшеничная, желатин, эмульгатор E471, ароматизатор…"></textarea>
-      <button id="checkBtn" class="btn primary">Проверить</button>
+      <h2 data-i18n="composition">Состав</h2>
+      <p class="hint" data-i18n="fixText">Проверьте текст. Если что-то распознано неверно, поправьте.</p>
+      <textarea id="text" rows="7" data-i18n-ph="placeholder" placeholder="Например: Сахар, мука пшеничная, желатин, эмульгатор E471, ароматизатор…"></textarea>
+      <button id="checkBtn" class="btn primary" data-i18n="check">Проверить</button>
     </section>
 
     <!-- Шаг 4: результат -->
     <section id="result" class="hidden"></section>
 
-    <button id="againBtn" class="btn hidden">↺ Проверить другой продукт</button>
+    <button id="againBtn" class="btn hidden" data-i18n="again">↺ Проверить другой продукт</button>
 
-    <p class="disclaimer">
+    <p class="disclaimer" data-i18n="disclaimer">
       Проверка справочная и основана на распространённых мнениях исламских учёных и халяль-стандартов.
       Наличие сертификата «Халяль» на упаковке надёжнее любого разбора состава.
       Если сомневаетесь, лучше воздержитесь.
@@ -72,6 +73,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="config.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
