@@ -10,6 +10,7 @@ const VOICE_LANGS = { ru: "ru-RU", en: "en-US", kk: "kk-KZ", ky: "ky-KG", uz: "u
 
 const STR = {
   ru: {
+    freeLeft: "Бесплатных проверок: {n} из {t}", freeLast: "Это была последняя бесплатная проверка.", freeOver: "Бесплатные проверки закончились. Чтобы проверять дальше, оформите подписку за 99 ₽ в месяц по СБП, затем вернитесь сюда и нажмите «Я оплатил».", subShort: "Подписка 99 ₽/мес",
     recognize: "Распознать",
     aiNote: "🔒 Фото отправляется на распознавание ИИ (сервисы Lumean и Google). Мы фото не храним.", noIngr: "⚠️ Не удалось найти состав на фото. Переснимите состав крупнее или впишите его вручную.", aiLimit: "Лимит распознавания ИИ на сегодня исчерпан, читаем на телефоне. Проверьте текст.",
     cropTitle: "Фото готово", cropHint: "Можно сразу распознать весь снимок. Для большей точности проведите пальцем по фото и выделите только состав.", cropGo: "Распознать выделенное", cropAll: "Распознать весь снимок",
@@ -38,6 +39,7 @@ const STR = {
     disclaimer: "Результаты основаны на общеизвестных мнениях мазхабов и носят справочный характер. Это не фетва: в спорных случаях лучше обратиться к имаму.",
   },
   en: {
+    freeLeft: "Free checks left: {n} of {t}", freeLast: "That was your last free check.", freeOver: "Your free checks are used up. To keep checking, subscribe for 99 ₽ per month via SBP, then come back and tap \"I've paid\".", subShort: "Subscribe 99 ₽/mo",
     recognize: "Recognize",
     aiNote: "🔒 The photo is sent for AI recognition (Lumean and Google services). We do not store photos.", noIngr: "⚠️ Could not find the ingredients in the photo. Retake a closer photo or type them in.", aiLimit: "Today's AI recognition limit is reached, reading on the phone instead. Please check the text.",
     cropTitle: "Outline the ingredients", cropHint: "Drag your finger over the photo to select only the ingredient list. This makes recognition more accurate.", cropGo: "Read the selection", cropAll: "Read the whole photo",
@@ -66,6 +68,7 @@ const STR = {
     disclaimer: "Results are based on well-known opinions of the madhhabs and are for reference only. This is not a fatwa: in disputed cases, it is best to consult an imam.",
   },
   kk: {
+    freeLeft: "Тегін тексеру қалды: {n} / {t}", freeLast: "Бұл соңғы тегін тексеру болды.", freeOver: "Тегін тексерулер бітті. Әрі қарай тексеру үшін айына 99 ₽ жазылымды СБП арқылы рәсімдеп, осында қайтып, «Төледім» батырмасын басыңыз.", subShort: "Жазылым 99 ₽/ай",
     recognize: "Тану",
     aiNote: "🔒 Фото ЖИ арқылы тануға жіберіледі (Lumean және Google сервистері). Біз фотоларды сақтамаймыз.", noIngr: "⚠️ Фотодан құрамы табылмады. Құрамын жақынырақ қайта түсіріңіз немесе қолмен жазыңыз.", aiLimit: "Бүгінгі ЖИ арқылы тану лимиті бітті, телефонда оқимыз. Мәтінді тексеріңіз.",
     cropTitle: "Құрамын саусақпен белгілеңіз", cropHint: "Тек ингредиенттер тізімін белгілеу үшін фотоны саусақпен сызыңыз. Осылай дәлірек танылады.", cropGo: "Белгіленгенді тану", cropAll: "Бүкіл суретті тану",
@@ -94,6 +97,7 @@ const STR = {
     disclaimer: "Нәтижелер мазхабтардың белгілі пікірлеріне негізделген және анықтамалық сипатта. Бұл пәтуа емес: даулы жағдайларда имамға жүгінген дұрыс.",
   },
   ky: {
+    freeLeft: "Акысыз текшерүү калды: {n} / {t}", freeLast: "Бул акыркы акысыз текшерүү болду.", freeOver: "Акысыз текшерүүлөр бүттү. Андан ары текшерүү үчүн айына 99 ₽ жазылууну СБП аркылуу тариздеп, бул жакка кайтып, «Төлөдүм» баскычын басыңыз.", subShort: "Жазылуу 99 ₽/ай",
     recognize: "Таануу",
     aiNote: "🔒 Сүрөт ЖИ аркылуу таанууга жөнөтүлөт (Lumean жана Google кызматтары). Биз сүрөттөрдү сактабайбыз.", noIngr: "⚠️ Сүрөттөн курамы табылган жок. Курамын жакыныраак кайра тартыңыз же кол менен жазыңыз.", aiLimit: "Бүгүнкү ЖИ аркылуу таануу лимити бүттү, телефондо окуйбуз. Текстти текшериңиз.",
     cropTitle: "Курамын манжа менен белгилеңиз", cropHint: "Ингредиенттердин тизмесин гана белгилөө үчүн сүрөттүн үстүнөн манжаңызды жүргүзүңүз. Ошондо тагыраак таанылат.", cropGo: "Белгиленгенди таануу", cropAll: "Бүт сүрөттү таануу",
@@ -122,6 +126,7 @@ const STR = {
     disclaimer: "Жыйынтыктар мазхабдардын белгилүү пикирлерине негизделген жана маалымдама мүнөзүндө. Бул фатва эмес: талаштуу учурларда имамга кайрылган жакшы.",
   },
   uz: {
+    freeLeft: "Bepul tekshiruvlar qoldi: {n} / {t}", freeLast: "Bu oxirgi bepul tekshiruv edi.", freeOver: "Bepul tekshiruvlar tugadi. Davom etish uchun oyiga 99 ₽ obunani SBP orqali rasmiylashtiring, so'ng shu yerga qaytib «To'ladim» tugmasini bosing.", subShort: "Obuna 99 ₽/oy",
     recognize: "O'qish",
     aiNote: "🔒 Rasm sun'iy intellekt orqali o'qish uchun yuboriladi (Lumean va Google xizmatlari). Biz rasmlarni saqlamaymiz.", noIngr: "⚠️ Rasmda tarkib topilmadi. Tarkibni yaqinroqdan qayta suratga oling yoki qo'lda yozing.", aiLimit: "Bugungi sun'iy intellekt limiti tugadi, telefonda o'qiymiz. Matnni tekshiring.",
     cropTitle: "Tarkibni barmoq bilan belgilang", cropHint: "Faqat ingredientlar ro'yxatini belgilash uchun rasm ustida barmog'ingizni yurgizing. Shunda aniqroq o'qiladi.", cropGo: "Belgilanganni o'qish", cropAll: "Butun rasmni o'qish",

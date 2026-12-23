@@ -93,31 +93,48 @@ async function checkAccess() {
     show($("aiNote"), aiOcr);
     subscribeUrl = data.subscribe_url || "";
     if (data.subscribed) {
+      freeNow = null; show($("freeBar"), false);
       show($("gate"), false);
       show($("start"));
       return;
     }
-    showPaywall();
+    freeTotal = data.free_total || 3;
+    if (data.free_left > 0) {
+      setFree(data.free_left);
+      show($("gate"), false);
+      show($("start"));
+      return;
+    }
+    showPaywall(true);
   } catch (e) {
     $("gateText").textContent = t("noServer");
     show($("recheckBtn"));
   }
 }
 
-function showPaywall() {
-  ["progress", "textBox", "result", "againBtn", "start"].forEach(id => show($(id), false));
+let freeTotal = 3, freeNow = null;
+function setFree(n) {
+  freeNow = n;
+  $("freeText").textContent = n === 0 ? t("freeLast") : t("freeLeft").replace("{n}", n).replace("{t}", freeTotal);
+  show($("freeBar"), n !== null);
+}
+$("freeSub").addEventListener("click", () => openSubscribe());
+
+function showPaywall(freeUsed) {
+  ["progress", "textBox", "result", "againBtn", "start", "freeBar", "cropBox"].forEach(id => show($(id), false));
   show($("gate"));
-  $("gateText").textContent = t("paywall");
+  $("gateText").textContent = t(freeUsed || freeNow !== null ? "freeOver" : "paywall");
   show($("subscribeBtn"));
   show($("recheckBtn"));
 }
 
-$("subscribeBtn").addEventListener("click", () => {
+$("subscribeBtn").addEventListener("click", () => openSubscribe());
+function openSubscribe() {
   if (!subscribeUrl) return;
   if (TG && /^https:\/\/t\.me\//.test(subscribeUrl)) TG.openTelegramLink(subscribeUrl);
   else if (TG) TG.openLink(subscribeUrl);
   else location.href = subscribeUrl;
-});
+}
 $("recheckBtn").addEventListener("click", checkAccess);
 
 // ===== Распознавание текста =====
@@ -244,6 +261,7 @@ cropCanvas.addEventListener("pointerup", () => {
 
 async function handleFile(file) {
   if (!file) return;
+  if (freeNow === 0) return showPaywall(true);
   show($("start"), false);
   try { srcImg = await loadImage(file); } catch (e) { show($("start")); return; }
   sel = null;
@@ -368,7 +386,8 @@ async function renderResult(text, speakNow) {
   }
   $("checkBtn").disabled = false;
   $("checkBtn").textContent = plain(t("check"));
-  if (resp.status === 402 || resp.status === 401) return showPaywall();
+  if (resp.status === 402) return showPaywall(true);
+  if (resp.status === 401) return showPaywall();
   if (!resp.data.ok) {
     $("result").innerHTML = `<div class="card"><p>${esc(t("checkFail"))}</p></div>`;
     show($("result"));
@@ -376,6 +395,7 @@ async function renderResult(text, speakNow) {
   }
   const r = resp.data.result;
   lastResult = { text, r };
+  if (resp.data.free_left !== null && resp.data.free_left !== undefined) setFree(resp.data.free_left);
   const [title, desc] = t("v_" + r.verdict);
   let html = `
     <div class="verdict ${r.verdict}">
@@ -462,6 +482,7 @@ function reset() {
 $("camera").addEventListener("change", e => handleFile(e.target.files[0]));
 $("gallery").addEventListener("change", e => handleFile(e.target.files[0]));
 $("manualBtn").addEventListener("click", () => {
+  if (freeNow === 0) return showPaywall(true);
   show($("start"), false);
   show($("textBox"));
   $("text").focus();
