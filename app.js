@@ -352,6 +352,22 @@ if (TG) {
   try { TG.setHeaderColor("#0f5c4a"); TG.setBackgroundColor(TG.colorScheme === "dark" ? "#0e1513" : "#f3f1ea"); } catch (e) {}
   if (TG.colorScheme === "dark") document.documentElement.dataset.theme = "dark";
 }
+// ===== Ярлык на экране «Домой» (Telegram 8.0+) =====
+function setupHomeScreen() {
+  if (!TG || !TG.isVersionAtLeast || !TG.isVersionAtLeast("8.0") || !TG.checkHomeScreenStatus) return;
+  const btn = $("homeBtn");
+  TG.checkHomeScreenStatus(status => {
+    // unsupported — телефон не умеет, added — уже добавлено
+    show(btn, status === "missed" || status === "unknown");
+  });
+  btn.addEventListener("click", () => TG.addToHomeScreen());
+  TG.onEvent("homeScreenAdded", () => {
+    show(btn, false);
+    try { TG.showAlert(t("homeDone")); } catch (e) {}
+  });
+}
+
 window.__started = true;
+setupHomeScreen();
 applyLang();
 checkAccess();

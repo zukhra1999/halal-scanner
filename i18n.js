@@ -10,6 +10,7 @@ const VOICE_LANGS = { ru: "ru-RU", en: "en-US", kk: "kk-KZ", ky: "ky-KG", uz: "u
 
 const STR = {
   ru: {
+    homeAdd: "Добавить на экран «Домой»", homeDone: "Иконка добавлена на экран «Домой»",
     s_hanafi: "Ханафи", s_maliki: "Малики", s_shafii: "Шафии", s_hanbali: "Ханбали",
     madhab: "Мазхаб", m_hanafi: "Ханафитский", m_maliki: "Маликитский", m_shafii: "Шафиитский", m_hanbali: "Ханбалитский", allowed: "✅ Допустимо в вашем мазхабе", byMadhab: "По мазхабу", howTitle: "Как это работает", how1: "Сфотографируйте состав", how2: "Мы распознаем текст", how3: "Получите ответ и объяснение",
     title: "Халяль-сканер", sub: "Сфотографируйте состав и узнайте, можно ли это есть",
@@ -33,6 +34,7 @@ const STR = {
     disclaimer: "Результаты основаны на общеизвестных мнениях мазхабов и носят справочный характер. Это не фетва: в спорных случаях лучше обратиться к имаму.",
   },
   en: {
+    homeAdd: "Add to Home Screen", homeDone: "Icon added to your Home Screen",
     s_hanafi: "Hanafi", s_maliki: "Maliki", s_shafii: "Shafi'i", s_hanbali: "Hanbali",
     madhab: "Madhhab", m_hanafi: "Hanafi", m_maliki: "Maliki", m_shafii: "Shafi'i", m_hanbali: "Hanbali", allowed: "✅ Permissible in your madhhab", byMadhab: "By madhhab", howTitle: "How it works", how1: "Photograph the ingredients", how2: "We read the text", how3: "Get an answer and explanation",
     title: "Halal Scanner", sub: "Take a photo of the ingredients and find out if you can eat it",
@@ -56,6 +58,7 @@ const STR = {
     disclaimer: "Results are based on well-known opinions of the madhhabs and are for reference only. This is not a fatwa: in disputed cases, it is best to consult an imam.",
   },
   kk: {
+    homeAdd: "Басты экранға қосу", homeDone: "Белгіше басты экранға қосылды",
     s_hanafi: "Ханафи", s_maliki: "Мәлики", s_shafii: "Шафиғи", s_hanbali: "Ханбали",
     madhab: "Мазхаб", m_hanafi: "Ханафи", m_maliki: "Мәлики", m_shafii: "Шафиғи", m_hanbali: "Ханбали", allowed: "✅ Сіздің мазхабыңызда рұқсат", byMadhab: "Мазхаб бойынша", howTitle: "Қалай жұмыс істейді", how1: "Құрамын суретке түсіріңіз", how2: "Біз мәтінді танимыз", how3: "Жауап пен түсіндірме аласыз",
     title: "Халал-сканер", sub: "Құрамын суретке түсіріп, жеуге бола ма, біліңіз",
@@ -79,6 +82,7 @@ const STR = {
     disclaimer: "Нәтижелер мазхабтардың белгілі пікірлеріне негізделген және анықтамалық сипатта. Бұл пәтуа емес: даулы жағдайларда имамға жүгінген дұрыс.",
   },
   ky: {
+    homeAdd: "Башкы экранга кошуу", homeDone: "Сүрөтчө башкы экранга кошулду",
     s_hanafi: "Ханафий", s_maliki: "Маликий", s_shafii: "Шафиий", s_hanbali: "Ханбалий",
     madhab: "Мазхаб", m_hanafi: "Ханафий", m_maliki: "Маликий", m_shafii: "Шафиий", m_hanbali: "Ханбалий", allowed: "✅ Сиздин мазхабыңызда уруксат", byMadhab: "Мазхаб боюнча", howTitle: "Кантип иштейт", how1: "Курамын сүрөткө тартыңыз", how2: "Биз текстти таанып алабыз", how3: "Жооп жана түшүндүрмө аласыз",
     title: "Халал-сканер", sub: "Курамын сүрөткө тартып, жесе болобу, билиңиз",
@@ -102,6 +106,7 @@ const STR = {
     disclaimer: "Жыйынтыктар мазхабдардын белгилүү пикирлерине негизделген жана маалымдама мүнөзүндө. Бул фатва эмес: талаштуу учурларда имамга кайрылган жакшы.",
   },
   uz: {
+    homeAdd: "Bosh ekranga qo'shish", homeDone: "Belgi bosh ekranga qo'shildi",
     s_hanafi: "Hanafiy", s_maliki: "Molikiy", s_shafii: "Shofeiy", s_hanbali: "Hanbaliy",
     madhab: "Mazhab", m_hanafi: "Hanafiy", m_maliki: "Molikiy", m_shafii: "Shofeiy", m_hanbali: "Hanbaliy", allowed: "✅ Mazhabingizda joiz", byMadhab: "Mazhab bo'yicha", howTitle: "Qanday ishlaydi", how1: "Tarkibni suratga oling", how2: "Biz matnni aniqlaymiz", how3: "Javob va izoh oling",
     title: "Halol-skaner", sub: "Tarkibni suratga oling va yeyish mumkinligini bilib oling",
