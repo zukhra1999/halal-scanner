@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=1798008099">
+  <link rel="stylesheet" href="style.css?v=1798008759">
 </head>
 <body>
   <!-- SVG-иконки -->
@@ -90,6 +90,7 @@
     <section id="cropBox" class="card hidden">
       <h2 data-i18n="cropTitle">Обведите пальцем состав</h2>
       <p class="muted small" data-i18n="cropHint"></p>
+      <p id="aiNote" class="ai-note small hidden" data-i18n="aiNote"></p>
       <div class="crop-wrap"><canvas id="cropCanvas"></canvas></div>
       <button id="cropGo" class="btn primary" data-i18n="cropAll">Распознать весь снимок</button>
     </section>
@@ -134,9 +135,9 @@
     window.addEventListener("error", function (e) { if (!window.__started && e.target === window) window.__fail(); });
   </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="config.js?v=1798008099"></script>
-  <script src="ocrfix.js?v=1798008099"></script>
-  <script src="i18n.js?v=1798008099"></script>
-  <script src="app.js?v=1798008099"></script>
+  <script src="config.js?v=1798008759"></script>
+  <script src="ocrfix.js?v=1798008759"></script>
+  <script src="i18n.js?v=1798008759"></script>
+  <script src="app.js?v=1798008759"></script>
 </body>
 </html>

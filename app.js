@@ -59,9 +59,10 @@ function setLang(l) {
 $("langSel").innerHTML = LANG_LIST.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
 $("langSel").addEventListener("change", e => setLang(e.target.value));
 
-async function api(path, body) {
+let aiOcr = false; // сервер умеет читать состав ИИ
+async function api(path, body, timeout) {
   const ctrl = window.AbortController ? new AbortController() : null;
-  const timer = setTimeout(() => ctrl && ctrl.abort(), 15000);
+  const timer = setTimeout(() => ctrl && ctrl.abort(), timeout || 15000);
   try {
     var r = await fetch(CONFIG.BACKEND_URL + path, {
       method: "POST",
@@ -88,6 +89,8 @@ async function checkAccess() {
   $("gateText").textContent = t("checking");
   try {
     const { data } = await api("/access", {});
+    aiOcr = !!data.ai_ocr;
+    show($("aiNote"), aiOcr);
     subscribeUrl = data.subscribe_url || "";
     if (data.subscribed) {
       show($("gate"), false);
@@ -187,6 +190,20 @@ function prepareImage(img, r) {
   return c;
 }
 
+// Картинка для ИИ: цветная, длинная сторона до 1600, JPEG
+function aiImage(img, r) {
+  r = r || { x: 0, y: 0, w: img.width, h: img.height };
+  const k = Math.min(rect2k(r), 1600 / Math.max(r.w, r.h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(r.w * k));
+  c.height = Math.max(1, Math.round(r.h * k));
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85);
+}
+function rect2k(r) { return Math.max(r.w, r.h) < 800 ? 2 : 1; }
+
 // ===== Выделение состава пальцем =====
 const cropCanvas = $("cropCanvas");
 let drag = null;
@@ -247,6 +264,30 @@ async function runOcr(rect) {
   show($("progress"));
   const canvas = prepareImage(srcImg, rect);
   $("preview").src = canvas.toDataURL("image/jpeg", 0.7);
+  // 1) Сначала ИИ на сервере: отправляем только выделенную часть, в цвете
+  if (aiOcr) {
+    setProgress(0.4, t("reading"));
+    try {
+      const { status, data } = await api("/ocr", { image: aiImage(srcImg, rect), lang }, 40000);
+      if (status === 200 && data.ok) {
+        const r = processOcr(data.text || "", lang, data.none ? 0 : 90);
+        if (rect || !r.foundStart) r.foundStart = true;
+        $("text").value = r.text;
+        show($("progress"), false);
+        show($("textBox"));
+        if (data.none || r.poor) {
+          $("ocrWarnText").textContent = t(data.none ? "noIngr" : "ocrPoor");
+          show($("ocrWarn"));
+          $("textBox").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        runCheck();
+        return;
+      }
+      if (status === 429) { $("ocrWarnText").textContent = t("aiLimit"); show($("ocrWarn")); }
+    } catch (e) { console.warn("ai ocr", e); }
+    // не получилось — читаем на телефоне
+  }
   setProgress(0, t("loadingOcr"));
   try {
     const w = await getWorker(m => {
