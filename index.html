@@ -3,77 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f5c4a">
+  <meta name="theme-color" content="#0b4a3c">
   <title>Халяль-сканер</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1797995215">
 </head>
 <body>
-  <header class="top">
-    <div class="logo">☪</div>
-    <div>
-      <h1 data-i18n="title">Халяль-сканер</h1>
-      <p class="sub" data-i18n="sub">Сфотографируйте состав и узнайте, можно ли это есть</p>
+  <!-- SVG-иконки -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.2-1.8A1.5 1.5 0 0 1 10.2 3.5h3.6a1.5 1.5 0 0 1 1.2.7L16.2 6h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </svg>
+
+  <header class="hero">
+    <div class="hero-top">
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle cx="30" cy="32" r="17" fill="#e7c873"/><circle cx="37" cy="29" r="14.5" fill="#0d5546"/><path d="M45 21l2 5.6h5.9l-4.8 3.5 1.8 5.6-4.9-3.5-4.8 3.5 1.8-5.6-4.8-3.5H43z" fill="#e7c873"/></svg>
+      </div>
+      <label class="lang-pill">
+        <svg class="ico"><use href="#i-globe"/></svg>
+        <select id="langSel" aria-label="Язык / Language"></select>
+      </label>
     </div>
-    <select id="langSel" class="lang" aria-label="Язык / Language"></select>
+    <h1 data-i18n="title">Халяль-сканер</h1>
+    <p class="sub" data-i18n="sub">Сфотографируйте состав и узнайте, можно ли это есть</p>
+
+    <div class="madhab">
+      <span class="madhab-label" data-i18n="madhab">Мазхаб</span>
+      <div id="madhabSel" class="seg" role="radiogroup"></div>
+    </div>
   </header>
 
   <main>
     <!-- Проверка доступа -->
-    <section id="gate" class="card">
-      <p id="gateText" class="hint">Проверяю подписку…</p>
-      <button id="subscribeBtn" class="btn primary big hidden" data-i18n="subscribe">💳 Оформить подписку</button>
-      <button id="recheckBtn" class="btn hidden" data-i18n="recheck">Я оплатил, проверить ещё раз</button>
-      <a id="botLink" class="btn primary big hidden" href="#" data-i18n="openTg">Открыть в Telegram</a>
+    <section id="gate" class="card center">
+      <div class="gate-icon" aria-hidden="true">☪</div>
+      <p id="gateText" class="muted">…</p>
+      <button id="subscribeBtn" class="btn primary hidden" data-i18n="subscribe">Оформить подписку</button>
+      <button id="recheckBtn" class="btn ghost hidden" data-i18n="recheck">Я оплатил, проверить ещё раз</button>
+      <a id="botLink" class="btn primary hidden" href="#" data-i18n="openTg">Открыть в Telegram</a>
     </section>
 
     <!-- Шаг 1: выбор -->
     <section id="start" class="card hidden">
-      <label class="btn primary big">
-        <span data-i18n="scan">📷 Сканировать состав</span>
+      <label class="scan-btn">
+        <span class="scan-ring" aria-hidden="true"></span>
+        <span class="scan-core"><svg class="ico big"><use href="#i-camera"/></svg></span>
+        <span class="scan-label" data-i18n="scan">Сканировать состав</span>
         <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </label>
-      <label class="btn">
-        <span data-i18n="gallery">🖼 Выбрать фото из галереи</span>
-        <input id="gallery" type="file" accept="image/*" hidden>
-      </label>
-      <button id="manualBtn" class="btn ghost" data-i18n="manual">⌨️ Ввести состав вручную</button>
-      <p class="hint" data-i18n="tip">Совет: снимайте при хорошем свете, чтобы текст состава был ровным и занимал весь кадр.</p>
+      <div class="row2">
+        <label class="tile">
+          <svg class="ico"><use href="#i-image"/></svg>
+          <span data-i18n="gallery">Выбрать фото из галереи</span>
+          <input id="gallery" type="file" accept="image/*" hidden>
+        </label>
+        <button id="manualBtn" class="tile">
+          <svg class="ico"><use href="#i-keyboard"/></svg>
+          <span data-i18n="manual">Ввести состав вручную</span>
+        </button>
+      </div>
+
+      <div class="how">
+        <div class="how-title" data-i18n="howTitle">Как это работает</div>
+        <ol>
+          <li><b>1</b><span data-i18n="how1">Сфотографируйте состав</span></li>
+          <li><b>2</b><span data-i18n="how2">Мы распознаем текст</span></li>
+          <li><b>3</b><span data-i18n="how3">Получите ответ и объяснение</span></li>
+        </ol>
+      </div>
+      <p class="tip" data-i18n="tip">Совет: снимайте при хорошем свете.</p>
     </section>
 
     <!-- Шаг 2: распознавание -->
     <section id="progress" class="card hidden">
-      <img id="preview" alt="Фото состава">
+      <div class="preview-wrap">
+        <img id="preview" alt="">
+        <div class="scanline" aria-hidden="true"></div>
+      </div>
       <div class="bar"><div id="barFill"></div></div>
-      <p id="progressText">Распознаю текст…</p>
+      <p id="progressText" class="muted center-text">…</p>
     </section>
 
     <!-- Шаг 3: текст -->
     <section id="textBox" class="card hidden">
       <h2 data-i18n="composition">Состав</h2>
-      <p class="hint" data-i18n="fixText">Проверьте текст. Если что-то распознано неверно, поправьте.</p>
-      <textarea id="text" rows="7" data-i18n-ph="placeholder" placeholder="Например: Сахар, мука пшеничная, желатин, эмульгатор E471, ароматизатор…"></textarea>
+      <p class="muted small" data-i18n="fixText">Проверьте текст.</p>
+      <textarea id="text" rows="6" data-i18n-ph="placeholder"></textarea>
       <button id="checkBtn" class="btn primary" data-i18n="check">Проверить</button>
     </section>
 
     <!-- Шаг 4: результат -->
     <section id="result" class="hidden"></section>
 
-    <button id="againBtn" class="btn hidden" data-i18n="again">↺ Проверить другой продукт</button>
+    <button id="againBtn" class="btn ghost hidden"><svg class="ico"><use href="#i-refresh"/></svg><span data-i18n="again">Проверить другой продукт</span></button>
 
-    <p class="disclaimer" data-i18n="disclaimer">
-      Проверка справочная и основана на распространённых мнениях исламских учёных и халяль-стандартов.
-      Наличие сертификата «Халяль» на упаковке надёжнее любого разбора состава.
-      Если сомневаетесь, лучше воздержитесь.
-    </p>
+    <p class="disclaimer" data-i18n="disclaimer"></p>
   </main>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="config.js"></script>
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=1797995215"></script>
+  <script src="i18n.js?v=1797995215"></script>
+  <script src="app.js?v=1797995215"></script>
 </body>
 </html>

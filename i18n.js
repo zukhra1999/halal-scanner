@@ -5,10 +5,13 @@ const LANG_LIST = [
 
 // Языки распознавания текста (Tesseract) и голоса озвучки
 const OCR_LANGS = { ru: ["rus", "eng"], en: ["eng", "rus"], kk: ["kaz", "rus"], ky: ["kir", "rus"], uz: ["uzb", "rus"] };
+const MADHAB_LIST = ["hanafi", "maliki", "shafii", "hanbali"];
 const VOICE_LANGS = { ru: "ru-RU", en: "en-US", kk: "kk-KZ", ky: "ky-KG", uz: "uz-UZ" };
 
 const STR = {
   ru: {
+    s_hanafi: "Ханафи", s_maliki: "Малики", s_shafii: "Шафии", s_hanbali: "Ханбали",
+    madhab: "Мазхаб", m_hanafi: "Ханафитский", m_maliki: "Маликитский", m_shafii: "Шафиитский", m_hanbali: "Ханбалитский", allowed: "✅ Допустимо в вашем мазхабе", byMadhab: "По мазхабу", howTitle: "Как это работает", how1: "Сфотографируйте состав", how2: "Мы распознаем текст", how3: "Получите ответ и объяснение",
     title: "Халяль-сканер", sub: "Сфотографируйте состав и узнайте, можно ли это есть",
     checking: "Проверяю подписку…", subscribe: "💳 Оформить подписку", recheck: "Я оплатил, проверить ещё раз",
     openTg: "Открыть в Telegram", onlyTg: "Сканер работает внутри Telegram. Откройте его через нашего бота.",
@@ -30,6 +33,8 @@ const STR = {
     disclaimer: "Проверка справочная и основана на распространённых мнениях исламских учёных и халяль-стандартов. Наличие сертификата «Халяль» на упаковке надёжнее любого разбора состава. Если сомневаетесь, лучше воздержитесь.",
   },
   en: {
+    s_hanafi: "Hanafi", s_maliki: "Maliki", s_shafii: "Shafi'i", s_hanbali: "Hanbali",
+    madhab: "Madhhab", m_hanafi: "Hanafi", m_maliki: "Maliki", m_shafii: "Shafi'i", m_hanbali: "Hanbali", allowed: "✅ Permissible in your madhhab", byMadhab: "By madhhab", howTitle: "How it works", how1: "Photograph the ingredients", how2: "We read the text", how3: "Get an answer and explanation",
     title: "Halal Scanner", sub: "Take a photo of the ingredients and find out if you can eat it",
     checking: "Checking your subscription…", subscribe: "💳 Subscribe", recheck: "I've paid, check again",
     openTg: "Open in Telegram", onlyTg: "The scanner works inside Telegram. Open it through our bot.",
@@ -51,6 +56,8 @@ const STR = {
     disclaimer: "This check is for reference and is based on common opinions of Islamic scholars and halal standards. A Halal certificate on the package is more reliable than any ingredient analysis. If in doubt, abstain.",
   },
   kk: {
+    s_hanafi: "Ханафи", s_maliki: "Мәлики", s_shafii: "Шафиғи", s_hanbali: "Ханбали",
+    madhab: "Мазхаб", m_hanafi: "Ханафи", m_maliki: "Мәлики", m_shafii: "Шафиғи", m_hanbali: "Ханбали", allowed: "✅ Сіздің мазхабыңызда рұқсат", byMadhab: "Мазхаб бойынша", howTitle: "Қалай жұмыс істейді", how1: "Құрамын суретке түсіріңіз", how2: "Біз мәтінді танимыз", how3: "Жауап пен түсіндірме аласыз",
     title: "Халал-сканер", sub: "Құрамын суретке түсіріп, жеуге бола ма, біліңіз",
     checking: "Жазылымды тексерудемін…", subscribe: "💳 Жазылу", recheck: "Төледім, қайта тексеру",
     openTg: "Telegram-да ашу", onlyTg: "Сканер Telegram ішінде жұмыс істейді. Оны біздің бот арқылы ашыңыз.",
@@ -72,6 +79,8 @@ const STR = {
     disclaimer: "Тексеру анықтамалық сипатта және ислам ғалымдары мен халал стандарттарының кең таралған пікірлеріне негізделген. Қаптамадағы «Халал» сертификаты кез келген құрам талдауынан сенімдірек. Күмәндансаңыз, бас тартқан жөн.",
   },
   ky: {
+    s_hanafi: "Ханафий", s_maliki: "Маликий", s_shafii: "Шафиий", s_hanbali: "Ханбалий",
+    madhab: "Мазхаб", m_hanafi: "Ханафий", m_maliki: "Маликий", m_shafii: "Шафиий", m_hanbali: "Ханбалий", allowed: "✅ Сиздин мазхабыңызда уруксат", byMadhab: "Мазхаб боюнча", howTitle: "Кантип иштейт", how1: "Курамын сүрөткө тартыңыз", how2: "Биз текстти таанып алабыз", how3: "Жооп жана түшүндүрмө аласыз",
     title: "Халал-сканер", sub: "Курамын сүрөткө тартып, жесе болобу, билиңиз",
     checking: "Жазылууну текшерип жатам…", subscribe: "💳 Жазылуу", recheck: "Төлөдүм, кайра текшерүү",
     openTg: "Telegram'да ачуу", onlyTg: "Сканер Telegram ичинде иштейт. Аны биздин бот аркылуу ачыңыз.",
@@ -93,6 +102,8 @@ const STR = {
     disclaimer: "Текшерүү маалымдама үчүн жана ислам аалымдарынын жана халал стандарттарынын кеңири тараган пикирлерине негизделген. Таңгактагы «Халал» сертификаты ар кандай курам талдоосунан ишенимдүүрөөк. Шектенсеңиз, баш тартканыңыз оң.",
   },
   uz: {
+    s_hanafi: "Hanafiy", s_maliki: "Molikiy", s_shafii: "Shofeiy", s_hanbali: "Hanbaliy",
+    madhab: "Mazhab", m_hanafi: "Hanafiy", m_maliki: "Molikiy", m_shafii: "Shofeiy", m_hanbali: "Hanbaliy", allowed: "✅ Mazhabingizda joiz", byMadhab: "Mazhab bo'yicha", howTitle: "Qanday ishlaydi", how1: "Tarkibni suratga oling", how2: "Biz matnni aniqlaymiz", how3: "Javob va izoh oling",
     title: "Halol-skaner", sub: "Tarkibni suratga oling va yeyish mumkinligini bilib oling",
     checking: "Obuna tekshirilmoqda…", subscribe: "💳 Obuna bo'lish", recheck: "To'ladim, qayta tekshirish",
     openTg: "Telegram'da ochish", onlyTg: "Skaner Telegram ichida ishlaydi. Uni botimiz orqali oching.",

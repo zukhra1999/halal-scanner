@@ -16,11 +16,30 @@ function initialLang() {
 }
 let lang = initialLang();
 const t = k => STR[lang][k];
+const plain = s => String(s).replace(/^[^\p{L}\p{N}«"]+/u, ""); // без эмодзи в начале
+
+// ===== Мазхаб =====
+let madhab = (() => { try { return localStorage.getItem("madhab"); } catch (e) { return null; } })();
+if (!MADHAB_LIST.includes(madhab)) madhab = "hanafi";
+
+function renderMadhabs() {
+  $("madhabSel").innerHTML = MADHAB_LIST.map(m =>
+    `<button type="button" role="radio" data-m="${m}" aria-checked="${m === madhab}" title="${t("m_" + m)}">${t("s_" + m)}</button>`).join("");
+}
+$("madhabSel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]");
+  if (!b || b.dataset.m === madhab) return;
+  madhab = b.dataset.m;
+  try { localStorage.setItem("madhab", madhab); } catch (e) {}
+  renderMadhabs();
+  if (lastResult) renderResult(lastResult.text, false);
+});
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = t("title");
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = plain(t(el.dataset.i18n)); });
+  renderMadhabs();
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $("langSel").value = lang;
 }
@@ -166,19 +185,26 @@ function setProgress(p, text) {
 }
 
 // ===== Результат =====
-const ICON = { halal: "✅", doubtful: "⚠️", haram: "⛔" };
 let lastResult = null;
 
 function esc(s) {
   return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+const BADGE = {
+  halal: '<path d="M8 12.5l3 3 5.5-6" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  doubtful: '<path d="M12 7v6M12 16.5v.5" fill="none" stroke-width="2.8" stroke-linecap="round"/>',
+  haram: '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke-width="2.6" stroke-linecap="round"/>',
+};
+
 function renderItems(list, cls) {
   return list.map(h => `
     <div class="item ${cls}">
-      <div class="name">${esc(h.name)}</div>
-      <div class="found">${esc(t("found"))}: ${h.matched.map(esc).join(", ")}</div>
-      <div class="why">${esc(h.why)}</div>
+      <div>
+        <div class="name">${esc(h.name)}</div>
+        <div class="chips">${h.matched.map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>
+        <div class="why">${esc(h.why)}</div>
+      </div>
     </div>`).join("");
 }
 
@@ -190,15 +216,15 @@ async function runCheck() {
 
 async function renderResult(text, speakNow) {
   $("checkBtn").disabled = true;
-  $("checkBtn").textContent = t("checkingBtn");
+  $("checkBtn").textContent = plain(t("checkingBtn"));
   let resp;
   try {
-    resp = await api("/analyze", { text, lang });
+    resp = await api("/analyze", { text, lang, madhab });
   } catch (e) {
     resp = { status: 0, data: {} };
   }
   $("checkBtn").disabled = false;
-  $("checkBtn").textContent = t("check");
+  $("checkBtn").textContent = plain(t("check"));
   if (resp.status === 402 || resp.status === 401) return showPaywall();
   if (!resp.data.ok) {
     $("result").innerHTML = `<div class="card"><p>${esc(t("checkFail"))}</p></div>`;
@@ -210,14 +236,16 @@ async function renderResult(text, speakNow) {
   const [title, desc] = t("v_" + r.verdict);
   let html = `
     <div class="verdict ${r.verdict}">
-      <div class="icon">${ICON[r.verdict]}</div>
+      <div class="badge"><svg viewBox="0 0 24 24">${BADGE[r.verdict]}</svg></div>
       <div class="title">${esc(title)}</div>
       <div class="desc">${esc(desc)}</div>
+      <div class="mz">${esc(t("byMadhab"))}: ${esc(t("m_" + (r.madhab || madhab)))}</div>
     </div>
-    <button id="speakBtn" class="btn ghost speak">${esc(t("speak"))}</button>
-    <p id="noVoice" class="hint hidden">${esc(t("noVoice"))}</p>`;
+    <button id="speakBtn" class="btn ghost speak"><svg class="ico"><use href="#i-sound"/></svg><span>${esc(plain(t("speak")))}</span></button>
+    <p id="noVoice" class="muted small center-text hidden">${esc(t("noVoice"))}</p>`;
   if (r.haram.length) html += `<div class="group-title">${esc(t("whyHaram"))}</div>` + renderItems(r.haram, "haram");
   if (r.doubtful.length) html += `<div class="group-title">${esc(t("whyDoubt"))}</div>` + renderItems(r.doubtful, "doubtful");
+  if (r.allowed && r.allowed.length) html += `<div class="group-title">${esc(t("allowed"))}</div>` + renderItems(r.allowed, "allowed");
   $("result").innerHTML = html;
   $("speakBtn").addEventListener("click", () => toggleSpeak(r));
   show($("result"));
@@ -266,8 +294,9 @@ function speak(r) {
   u.lang = VOICE_LANGS[lang];
   if (voice) u.voice = voice;
   const btn = $("speakBtn");
-  u.onstart = () => btn && (btn.textContent = t("stop"));
-  u.onend = u.onerror = () => btn && (btn.textContent = t("speak"));
+  const lbl = btn && btn.querySelector("span");
+  u.onstart = () => lbl && (lbl.textContent = plain(t("stop")));
+  u.onend = u.onerror = () => lbl && (lbl.textContent = plain(t("speak")));
   speechSynthesis.speak(u);
 }
 
@@ -297,6 +326,10 @@ $("manualBtn").addEventListener("click", () => {
 $("checkBtn").addEventListener("click", runCheck);
 $("againBtn").addEventListener("click", reset);
 
-if (TG) { TG.ready(); TG.expand(); }
+if (TG) {
+  TG.ready(); TG.expand();
+  try { TG.setHeaderColor("#0f5c4a"); TG.setBackgroundColor(TG.colorScheme === "dark" ? "#0e1513" : "#f3f1ea"); } catch (e) {}
+  if (TG.colorScheme === "dark") document.documentElement.dataset.theme = "dark";
+}
 applyLang();
 checkAccess();
