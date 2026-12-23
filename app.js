@@ -16,7 +16,8 @@ function initialLang() {
 }
 let lang = initialLang();
 const t = k => STR[lang][k];
-const plain = s => String(s).replace(/^[^\p{L}\p{N}«"]+/u, ""); // без эмодзи в начале
+// без эмодзи в начале (простой цикл, чтобы работало в старых браузерах)
+const plain = s => { s = String(s); let i = 0; while (i < s.length && !/[0-9A-Za-z\u00C0-\u024F\u0400-\u04FF«"]/.test(s[i])) i++; return s.slice(i); };
 
 // ===== Мазхаб =====
 let madhab = (() => { try { return localStorage.getItem("madhab"); } catch (e) { return null; } })();
@@ -59,11 +60,16 @@ $("langSel").innerHTML = LANG_LIST.map(([c, n]) => `<option value="${c}">${n}</o
 $("langSel").addEventListener("change", e => setLang(e.target.value));
 
 async function api(path, body) {
-  const r = await fetch(CONFIG.BACKEND_URL + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ initData, ...body }),
-  });
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const timer = setTimeout(() => ctrl && ctrl.abort(), 15000);
+  try {
+    var r = await fetch(CONFIG.BACKEND_URL + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData, ...body }),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+  } finally { clearTimeout(timer); }
   return { status: r.status, data: await r.json().catch(() => ({})) };
 }
 
@@ -114,7 +120,21 @@ $("recheckBtn").addEventListener("click", checkAccess);
 // ===== Распознавание текста =====
 let worker = null;
 
+// Библиотеку распознавания грузим только когда она нужна
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    const timer = setTimeout(() => reject(new Error("timeout")), 30000);
+    s.onload = () => { clearTimeout(timer); resolve(); };
+    s.onerror = () => { clearTimeout(timer); reject(new Error("load")); };
+    document.head.appendChild(s);
+  });
+}
+
 async function getWorker(onProgress) {
+  await loadTesseract();
   if (!worker) {
     worker = await Tesseract.createWorker(OCR_LANGS[lang], 1, {
       logger: m => onProgress && onProgress(m),
@@ -171,6 +191,7 @@ async function handleFile(file) {
   } catch (e) {
     console.error(e);
     setProgress(0, t("ocrFail"));
+    show($("textBox")); // можно ввести состав вручную
     show($("againBtn"));
   }
 }
@@ -259,7 +280,7 @@ async function renderResult(text, speakNow) {
 // ===== Озвучка =====
 function speechText(r) {
   const [title, desc] = t("v_" + r.verdict);
-  const strip = s => s.replace(/^[^\p{L}]+/u, "");
+  const strip = plain;
   const parts = [title + ". " + desc];
   if (r.haram.length) {
     parts.push(strip(t("whyHaram")) + ".");
@@ -331,5 +352,6 @@ if (TG) {
   try { TG.setHeaderColor("#0f5c4a"); TG.setBackgroundColor(TG.colorScheme === "dark" ? "#0e1513" : "#f3f1ea"); } catch (e) {}
   if (TG.colorScheme === "dark") document.documentElement.dataset.theme = "dark";
 }
+window.__started = true;
 applyLang();
 checkAccess();
