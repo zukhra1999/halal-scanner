@@ -30,7 +30,7 @@ const STR = {
     v_halal: ["Можно", "Запрещённых и сомнительных ингредиентов не найдено."],
     v_doubtful: ["Сомнительно", "Есть ингредиенты, происхождение которых неизвестно. Лучше выбрать продукт с сертификатом Халяль."],
     v_haram: ["Нельзя", "В составе есть запрещённые ингредиенты."],
-    disclaimer: "Проверка справочная и основана на распространённых мнениях исламских учёных и халяль-стандартов. Наличие сертификата «Халяль» на упаковке надёжнее любого разбора состава. Если сомневаетесь, лучше воздержитесь.",
+    disclaimer: "Результаты основаны на общеизвестных мнениях мазхабов и носят справочный характер. Это не фетва: в спорных случаях лучше обратиться к имаму.",
   },
   en: {
     s_hanafi: "Hanafi", s_maliki: "Maliki", s_shafii: "Shafi'i", s_hanbali: "Hanbali",
@@ -53,7 +53,7 @@ const STR = {
     v_halal: ["Halal", "No forbidden or doubtful ingredients found."],
     v_doubtful: ["Doubtful", "Some ingredients are of unknown origin. Better choose a product with a Halal certificate."],
     v_haram: ["Haram", "The product contains forbidden ingredients."],
-    disclaimer: "This check is for reference and is based on common opinions of Islamic scholars and halal standards. A Halal certificate on the package is more reliable than any ingredient analysis. If in doubt, abstain.",
+    disclaimer: "Results are based on well-known opinions of the madhhabs and are for reference only. This is not a fatwa: in disputed cases, it is best to consult an imam.",
   },
   kk: {
     s_hanafi: "Ханафи", s_maliki: "Мәлики", s_shafii: "Шафиғи", s_hanbali: "Ханбали",
@@ -76,7 +76,7 @@ const STR = {
     v_halal: ["Болады", "Тыйым салынған және күмәнді құрамдас табылмады."],
     v_doubtful: ["Күмәнді", "Шығу тегі белгісіз құрамдас бар. Халал сертификаты бар өнімді таңдаған дұрыс."],
     v_haram: ["Болмайды", "Құрамында тыйым салынған құрамдас бар."],
-    disclaimer: "Тексеру анықтамалық сипатта және ислам ғалымдары мен халал стандарттарының кең таралған пікірлеріне негізделген. Қаптамадағы «Халал» сертификаты кез келген құрам талдауынан сенімдірек. Күмәндансаңыз, бас тартқан жөн.",
+    disclaimer: "Нәтижелер мазхабтардың белгілі пікірлеріне негізделген және анықтамалық сипатта. Бұл пәтуа емес: даулы жағдайларда имамға жүгінген дұрыс.",
   },
   ky: {
     s_hanafi: "Ханафий", s_maliki: "Маликий", s_shafii: "Шафиий", s_hanbali: "Ханбалий",
@@ -99,7 +99,7 @@ const STR = {
     v_halal: ["Болот", "Тыюу салынган жана шектүү курам табылган жок."],
     v_doubtful: ["Шектүү", "Келип чыгышы белгисиз курам бар. Халал сертификаты бар азыкты тандаган жакшы."],
     v_haram: ["Болбойт", "Курамында тыюу салынган нерселер бар."],
-    disclaimer: "Текшерүү маалымдама үчүн жана ислам аалымдарынын жана халал стандарттарынын кеңири тараган пикирлерине негизделген. Таңгактагы «Халал» сертификаты ар кандай курам талдоосунан ишенимдүүрөөк. Шектенсеңиз, баш тартканыңыз оң.",
+    disclaimer: "Жыйынтыктар мазхабдардын белгилүү пикирлерине негизделген жана маалымдама мүнөзүндө. Бул фатва эмес: талаштуу учурларда имамга кайрылган жакшы.",
   },
   uz: {
     s_hanafi: "Hanafiy", s_maliki: "Molikiy", s_shafii: "Shofeiy", s_hanbali: "Hanbaliy",
@@ -122,6 +122,6 @@ const STR = {
     v_halal: ["Mumkin", "Harom yoki shubhali tarkibiy qismlar topilmadi."],
     v_doubtful: ["Shubhali", "Kelib chiqishi noma'lum tarkibiy qismlar bor. Halol sertifikatli mahsulotni tanlagan ma'qul."],
     v_haram: ["Mumkin emas", "Tarkibida harom qismlar bor."],
-    disclaimer: "Tekshiruv ma'lumot uchun va islom olimlari hamda halol standartlarining keng tarqalgan fikrlariga asoslangan. Qadoqdagi «Halol» sertifikati har qanday tarkib tahlilidan ishonchliroq. Shubha qilsangiz, tiyilgan ma'qul.",
+    disclaimer: "Natijalar mazhablarning mashhur fikrlariga asoslangan va ma'lumot uchun. Bu fatvo emas: munozarali holatlarda imomga murojaat qilgan ma'qul.",
   },
 };
