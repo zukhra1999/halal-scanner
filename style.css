@@ -1,0 +1,84 @@
+:root {
+  --green: #0f5c4a;
+  --green-l: #e3f3ec;
+  --red: #b3261e;
+  --red-l: #fbe9e7;
+  --amber: #a15c00;
+  --amber-l: #fff3df;
+  --text: #1c2421;
+  --muted: #5f6b66;
+  --bg: #f4f6f2;
+  --card: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.top {
+  display: flex; gap: 14px; align-items: center;
+  background: var(--green); color: #fff;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 22px;
+  /* лёгкий восточный орнамент (восьмиконечные звёзды) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='56' cy='0' r='6'/%3E%3Ccircle cx='0' cy='56' r='6'/%3E%3Ccircle cx='56' cy='56' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  border-radius: 0 0 26px 26px;
+}
+.speak { margin-bottom: 12px; }
+.logo {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: rgba(255,255,255,.15);
+  display: grid; place-items: center; font-size: 26px; flex: none;
+}
+h1 { margin: 0; font-size: 22px; }
+.sub { margin: 2px 0 0; opacity: .85; font-size: 14px; }
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+.card {
+  background: var(--card); border-radius: 18px; padding: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.hidden { display: none !important; }
+h2 { margin: 0; font-size: 18px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.btn {
+  display: block; width: 100%; text-align: center; cursor: pointer;
+  border: 1.5px solid var(--green); color: var(--green); background: #fff;
+  border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 600;
+  font-family: inherit;
+}
+.btn.primary { background: var(--green); color: #fff; }
+.btn.big { padding: 20px; font-size: 18px; }
+.btn.ghost { border-color: transparent; background: var(--green-l); }
+textarea {
+  width: 100%; border: 1.5px solid #d5ddd9; border-radius: 12px;
+  padding: 12px; font: inherit; font-size: 15px; resize: vertical;
+}
+#preview { width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; background: #eee; }
+.bar { height: 8px; background: #e6ebe8; border-radius: 6px; overflow: hidden; }
+#barFill { height: 100%; width: 0; background: var(--green); transition: width .3s; }
+#progressText { margin: 0; color: var(--muted); text-align: center; }
+
+.verdict {
+  border-radius: 18px; padding: 22px 18px; text-align: center; margin-bottom: 14px;
+}
+.verdict .icon { font-size: 48px; line-height: 1; }
+.verdict .title { font-size: 26px; font-weight: 800; margin-top: 8px; }
+.verdict .desc { margin-top: 6px; font-size: 15px; }
+.verdict.halal { background: var(--green-l); color: var(--green); }
+.verdict.haram { background: var(--red-l); color: var(--red); }
+.verdict.doubtful { background: var(--amber-l); color: var(--amber); }
+
+.group-title { font-size: 15px; font-weight: 700; margin: 6px 4px 8px; }
+.item {
+  background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+  border-left: 5px solid var(--amber);
+}
+.item.haram { border-left-color: var(--red); }
+.item .name { font-weight: 700; }
+.item .found { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.item .why { margin-top: 6px; font-size: 14px; }
+.disclaimer { color: var(--muted); font-size: 12px; text-align: center; margin: 18px 8px; }

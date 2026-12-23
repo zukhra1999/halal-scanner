@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5c4a">
+  <title>Халяль-сканер</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo">☪</div>
+    <div>
+      <h1>Халяль-сканер</h1>
+      <p class="sub">Сфотографируйте состав и узнайте, можно ли это есть</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Проверка доступа -->
+    <section id="gate" class="card">
+      <p id="gateText" class="hint">Проверяю подписку…</p>
+      <button id="subscribeBtn" class="btn primary big hidden">💳 Оформить подписку</button>
+      <button id="recheckBtn" class="btn hidden">Я оплатил, проверить ещё раз</button>
+      <a id="botLink" class="btn primary big hidden" href="#">Открыть в Telegram</a>
+    </section>
+
+    <!-- Шаг 1: выбор -->
+    <section id="start" class="card hidden">
+      <label class="btn primary big">
+        📷 Сканировать состав
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn">
+        🖼 Выбрать фото из галереи
+        <input id="gallery" type="file" accept="image/*" hidden>
+      </label>
+      <button id="manualBtn" class="btn ghost">⌨️ Ввести состав вручную</button>
+      <p class="hint">Совет: снимайте при хорошем свете, чтобы текст состава был ровным и занимал весь кадр.</p>
+    </section>
+
+    <!-- Шаг 2: распознавание -->
+    <section id="progress" class="card hidden">
+      <img id="preview" alt="Фото состава">
+      <div class="bar"><div id="barFill"></div></div>
+      <p id="progressText">Распознаю текст…</p>
+    </section>
+
+    <!-- Шаг 3: текст -->
+    <section id="textBox" class="card hidden">
+      <h2>Состав</h2>
+      <p class="hint">Проверьте текст. Если что-то распознано неверно, поправьте.</p>
+      <textarea id="text" rows="7" placeholder="Например: Сахар, мука пшеничная, желатин, эмульгатор E471, ароматизатор…"></textarea>
+      <button id="checkBtn" class="btn primary">Проверить</button>
+    </section>
+
+    <!-- Шаг 4: результат -->
+    <section id="result" class="hidden"></section>
+
+    <button id="againBtn" class="btn hidden">↺ Проверить другой продукт</button>
+
+    <p class="disclaimer">
+      Проверка справочная и основана на распространённых мнениях исламских учёных и халяль-стандартов.
+      Наличие сертификата «Халяль» на упаковке надёжнее любого разбора состава.
+      Если сомневаетесь, лучше воздержитесь.
+    </p>
+  </main>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

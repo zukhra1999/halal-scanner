@@ -1,0 +1,9 @@
+{
+  "name": "Халяль-сканер",
+  "short_name": "Халяль",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f6f2",
+  "theme_color": "#0f5c4a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
