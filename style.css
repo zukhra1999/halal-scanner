@@ -199,3 +199,7 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .scan-ring, .scanline, .verdict { animation: none; }
 }
+
+.warn { background: var(--warn-bg); color: var(--warn); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.warn p { margin: 0; font-size: 14px; font-weight: 600; }
+.warn .btn { min-height: 44px; background: var(--card); }

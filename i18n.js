@@ -10,6 +10,7 @@ const VOICE_LANGS = { ru: "ru-RU", en: "en-US", kk: "kk-KZ", ky: "ky-KG", uz: "u
 
 const STR = {
   ru: {
+    ocrPoor: "⚠️ Текст прочитан неуверенно, поэтому ответа пока нет. Проверьте и исправьте текст ниже или переснимите состав крупнее и при хорошем свете.", retake: "📷 Переснять", noStart: "Не нашёл слово «Состав». Проверьте, что в тексте только состав.",
     homeAdd: "Добавить на экран «Домой»", homeDone: "Иконка добавлена на экран «Домой»",
     s_hanafi: "Ханафи", s_maliki: "Малики", s_shafii: "Шафии", s_hanbali: "Ханбали",
     madhab: "Мазхаб", m_hanafi: "Ханафитский", m_maliki: "Маликитский", m_shafii: "Шафиитский", m_hanbali: "Ханбалитский", allowed: "✅ Допустимо в вашем мазхабе", byMadhab: "По мазхабу", howTitle: "Как это работает", how1: "Сфотографируйте состав", how2: "Мы распознаем текст", how3: "Получите ответ и объяснение",
@@ -34,6 +35,7 @@ const STR = {
     disclaimer: "Результаты основаны на общеизвестных мнениях мазхабов и носят справочный характер. Это не фетва: в спорных случаях лучше обратиться к имаму.",
   },
   en: {
+    ocrPoor: "⚠️ The text was read with low confidence, so there is no answer yet. Check and fix the text below, or retake a closer photo in good light.", retake: "📷 Retake", noStart: "Could not find the word \"Ingredients\". Make sure the text contains only the ingredients.",
     homeAdd: "Add to Home Screen", homeDone: "Icon added to your Home Screen",
     s_hanafi: "Hanafi", s_maliki: "Maliki", s_shafii: "Shafi'i", s_hanbali: "Hanbali",
     madhab: "Madhhab", m_hanafi: "Hanafi", m_maliki: "Maliki", m_shafii: "Shafi'i", m_hanbali: "Hanbali", allowed: "✅ Permissible in your madhhab", byMadhab: "By madhhab", howTitle: "How it works", how1: "Photograph the ingredients", how2: "We read the text", how3: "Get an answer and explanation",
@@ -58,6 +60,7 @@ const STR = {
     disclaimer: "Results are based on well-known opinions of the madhhabs and are for reference only. This is not a fatwa: in disputed cases, it is best to consult an imam.",
   },
   kk: {
+    ocrPoor: "⚠️ Мәтін сенімсіз оқылды, сондықтан әзірге жауап жоқ. Төмендегі мәтінді тексеріп түзетіңіз немесе құрамын жақынырақ, жақсы жарықта қайта түсіріңіз.", retake: "📷 Қайта түсіру", noStart: "«Құрамы» сөзі табылмады. Мәтінде тек құрамы екенін тексеріңіз.",
     homeAdd: "Басты экранға қосу", homeDone: "Белгіше басты экранға қосылды",
     s_hanafi: "Ханафи", s_maliki: "Мәлики", s_shafii: "Шафиғи", s_hanbali: "Ханбали",
     madhab: "Мазхаб", m_hanafi: "Ханафи", m_maliki: "Мәлики", m_shafii: "Шафиғи", m_hanbali: "Ханбали", allowed: "✅ Сіздің мазхабыңызда рұқсат", byMadhab: "Мазхаб бойынша", howTitle: "Қалай жұмыс істейді", how1: "Құрамын суретке түсіріңіз", how2: "Біз мәтінді танимыз", how3: "Жауап пен түсіндірме аласыз",
@@ -82,6 +85,7 @@ const STR = {
     disclaimer: "Нәтижелер мазхабтардың белгілі пікірлеріне негізделген және анықтамалық сипатта. Бұл пәтуа емес: даулы жағдайларда имамға жүгінген дұрыс.",
   },
   ky: {
+    ocrPoor: "⚠️ Текст ишенимсиз окулду, ошондуктан азырынча жооп жок. Төмөнкү текстти текшерип оңдоңуз же курамын жакыныраак, жакшы жарыкта кайра тартыңыз.", retake: "📷 Кайра тартуу", noStart: "«Курамы» деген сөз табылган жок. Текстте курамы гана экенин текшериңиз.",
     homeAdd: "Башкы экранга кошуу", homeDone: "Сүрөтчө башкы экранга кошулду",
     s_hanafi: "Ханафий", s_maliki: "Маликий", s_shafii: "Шафиий", s_hanbali: "Ханбалий",
     madhab: "Мазхаб", m_hanafi: "Ханафий", m_maliki: "Маликий", m_shafii: "Шафиий", m_hanbali: "Ханбалий", allowed: "✅ Сиздин мазхабыңызда уруксат", byMadhab: "Мазхаб боюнча", howTitle: "Кантип иштейт", how1: "Курамын сүрөткө тартыңыз", how2: "Биз текстти таанып алабыз", how3: "Жооп жана түшүндүрмө аласыз",
@@ -106,6 +110,7 @@ const STR = {
     disclaimer: "Жыйынтыктар мазхабдардын белгилүү пикирлерине негизделген жана маалымдама мүнөзүндө. Бул фатва эмес: талаштуу учурларда имамга кайрылган жакшы.",
   },
   uz: {
+    ocrPoor: "⚠️ Matn ishonchsiz o'qildi, shuning uchun hozircha javob yo'q. Quyidagi matnni tekshirib tuzating yoki tarkibni yaqinroqdan, yaxshi yorug'likda qayta suratga oling.", retake: "📷 Qayta suratga olish", noStart: "«Tarkibi» so'zi topilmadi. Matnda faqat tarkib borligini tekshiring.",
     homeAdd: "Bosh ekranga qo'shish", homeDone: "Belgi bosh ekranga qo'shildi",
     s_hanafi: "Hanafiy", s_maliki: "Molikiy", s_shafii: "Shofeiy", s_hanbali: "Hanbaliy",
     madhab: "Mazhab", m_hanafi: "Hanafiy", m_maliki: "Molikiy", m_shafii: "Shofeiy", m_hanbali: "Hanbaliy", allowed: "✅ Mazhabingizda joiz", byMadhab: "Mazhab bo'yicha", howTitle: "Qanday ishlaydi", how1: "Tarkibni suratga oling", how2: "Biz matnni aniqlaymiz", how3: "Javob va izoh oling",

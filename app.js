@@ -184,10 +184,19 @@ async function handleFile(file) {
     });
     const canvas = await prepareImage(file);
     const { data } = await w.recognize(canvas);
-    $("text").value = cleanText(data.text);
+    const r = processOcr(data.text, lang, data.confidence);
+    $("text").value = r.text;
     show($("progress"), false);
     show($("textBox"));
-    if ($("text").value.trim().length > 5) runCheck();
+    // Плохо прочитано: вердикт не даём, просим проверить текст или переснять
+    if (r.poor) {
+      $("ocrWarnText").textContent = t("ocrPoor");
+      show($("ocrWarn"));
+      $("textBox").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (!r.foundStart) { $("ocrWarnText").textContent = t("noStart"); show($("ocrWarn")); }
+    runCheck();
   } catch (e) {
     console.error(e);
     setProgress(0, t("ocrFail"));
@@ -328,7 +337,7 @@ function toggleSpeak(r) {
 
 function reset() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  ["progress", "textBox", "result", "againBtn", "gate"].forEach(id => show($(id), false));
+  ["progress", "textBox", "result", "againBtn", "gate", "ocrWarn"].forEach(id => show($(id), false));
   show($("start"));
   lastResult = null;
   $("text").value = "";
@@ -344,7 +353,8 @@ $("manualBtn").addEventListener("click", () => {
   show($("textBox"));
   $("text").focus();
 });
-$("checkBtn").addEventListener("click", runCheck);
+$("checkBtn").addEventListener("click", () => { show($("ocrWarn"), false); runCheck(); });
+$("retakeBtn").addEventListener("click", () => { show($("ocrWarn"), false); reset(); $("camera").click(); });
 $("againBtn").addEventListener("click", reset);
 
 if (TG) {
